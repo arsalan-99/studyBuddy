@@ -1,0 +1,15 @@
+{% extends 'main.html' %}
+{% block content %}
+<div class="bg-white border border-gray-200 rounded-lg p-6 max-w-md mx-auto">
+    <h2 class="text-lg font-bold mb-2">Confirm Delete</h2>
+    <p class="text-sm text-gray-600 mb-6">Are you sure you want to delete <strong>"{{ obj }}"</strong>?</p>
+
+    <form method="POST" class="flex items-center justify-end gap-3">
+        {% csrf_token %}
+        <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="px-4 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-100">
+            Back
+        </a>
+        <input type="submit" value="Delete" class="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700 cursor-pointer" />
+    </form>
+</div>
+{% endblock %}

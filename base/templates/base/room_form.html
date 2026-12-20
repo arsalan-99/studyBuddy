@@ -1,0 +1,16 @@
+{% extends 'main.html' %}
+{% block content %}
+<div class="bg-white border border-gray-200 rounded-lg p-6 max-w-md mx-auto">
+    <h2 class="text-xl font-bold mb-4">Room Details</h2>
+    <form method="POST" action="" class="space-y-4">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="flex items-center justify-end gap-3 pt-2">
+            <a href="{{ request.META.HTTP_REFERER|default:'/' }}" class="px-4 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-100">
+                Cancel
+            </a>
+            <input type="submit" value="Save" class="bg-gray-900 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-800 cursor-pointer" />
+        </div>
+    </form>
+</div>
+{% endblock %}

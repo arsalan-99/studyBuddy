@@ -1,0 +1,30 @@
+<nav class="bg-white border-b border-gray-200">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <a href="{% url 'home' %}" class="text-xl font-bold text-gray-900">
+            StudyBuddy
+        </a>
+
+        <form method="GET" action="{% url 'home' %}" class="flex-1 max-w-xs">
+            <input
+                type="text"
+                name="q"
+                placeholder="Search rooms..."
+                value="{{ q }}"
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:border-gray-900"
+            />
+        </form>
+
+        <div class="flex items-center gap-3 text-sm">
+            {% if request.user.is_authenticated %}
+                <span class="text-gray-600">@{{ request.user.username }}</span>
+                <a href="{% url 'logout' %}" class="px-3 py-1.5 border border-gray-300 rounded-md hover:bg-gray-100">
+                    Logout
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" class="px-4 py-1.5 bg-gray-900 text-white font-medium rounded-md hover:bg-gray-800">
+                    Login
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

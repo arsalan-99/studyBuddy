@@ -1,0 +1,28 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyBuddy</title>
+    {% tailwind_css %}
+</head>
+<body class="bg-gray-100 text-gray-900 min-h-screen">
+    {% include 'navbar.html' %}
+
+    <main class="max-w-3xl mx-auto px-4 py-8">
+        {% if messages %}
+            <div class="mb-4 space-y-2">
+                {% for message in messages %}
+                    <div class="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2 rounded-md">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

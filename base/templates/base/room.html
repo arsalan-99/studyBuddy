@@ -1,0 +1,47 @@
+{% extends 'main.html' %}
+
+{% block content %}
+<a href="{% url 'home' %}" class="inline-block text-sm text-gray-600 hover:text-gray-900 mb-4">
+    &larr; Back to Rooms
+</a>
+
+<div class="bg-white border border-gray-200 rounded-lg p-5 mb-6">
+    <h1 class="text-2xl font-bold mb-1">{{ room.name }}</h1>
+    <p class="text-xs text-gray-500 mb-2">Host: @{{ room.host.username }}</p>
+    {% if room.description %}
+        <p class="text-gray-600 text-sm">{{ room.description }}</p>
+    {% endif %}
+</div>
+
+<h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">Conversation</h3>
+
+{% if request.user.is_authenticated %}
+<form method="POST" action="" class="mb-6 flex gap-2">
+    {% csrf_token %}
+    <input
+        type="text"
+        name="body"
+        placeholder="Write your message here..."
+        required
+        class="flex-1 px-3 py-2 text-sm bg-white border border-gray-300 rounded-md focus:outline-none focus:border-gray-900"
+    />
+    <button type="submit" class="bg-gray-900 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-800">
+        Send
+    </button>
+</form>
+{% endif %}
+
+{% for message in room_messages %}
+<div class="bg-white border border-gray-200 rounded-lg p-4 mb-3">
+    <div class="flex items-center justify-between text-xs text-gray-500 mb-1">
+        <span>@{{ message.user }} · {{ message.created|timesince }} ago</span>
+        {% if request.user == message.user %}
+            <a href="{% url 'delete-message' message.id %}" class="text-red-600 hover:underline">Delete</a>
+        {% endif %}
+    </div>
+    <p class="text-gray-800 text-sm">{{ message.body }}</p>
+</div>
+{% empty %}
+<p class="text-gray-500 text-sm">No messages yet.</p>
+{% endfor %}
+{% endblock %}
