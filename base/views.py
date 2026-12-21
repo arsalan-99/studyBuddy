@@ -2,8 +2,9 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
-from .models import Room, Message
+from .models import Room, Message, Topic
 from django.db.models import Q
 from .forms import RoomForm
 from django.contrib.auth.forms import UserCreationForm
@@ -24,12 +25,14 @@ def room(request, pk):
     if request.method=="POST":
         if not request.user.is_authenticated:
             return redirect('login')
-        Message.objects.create(
-            user = request.user,
-            room = room,
-            body = request.POST.get('body')
-        )
-        return redirect('room', pk = room.id)
+        body = request.POST.get('body', '').strip()
+        if body:
+            Message.objects.create(
+                user=request.user,
+                room=room,
+                body=body
+            )
+        return redirect('room', pk=room.id)
     room_messages = room.message_set.select_related('user').all().order_by('-created')
     context = {'room': room, 'room_messages': room_messages}
     return render(request, 'base/room.html', context)
@@ -40,8 +43,10 @@ def createRoom(request):
     if request.method == 'POST':
         form = RoomForm(request.POST)
         if form.is_valid():
+            topic, _ = Topic.objects.get_or_create(name=form.cleaned_data['topic'].strip())
             room = form.save(commit=False)
             room.host = request.user
+            room.topic = topic
             room.save()
             return redirect('home')
     context = {'form': form}
@@ -51,12 +56,15 @@ def createRoom(request):
 def updateRoom(request, pk):
     room = get_object_or_404(Room, id=pk)
     if request.user != room.host:
-        return HttpResponse("You are not allowed here!")
-    form = RoomForm(instance=room)
+        raise PermissionDenied
+    form = RoomForm(instance=room, initial={'topic': room.topic.name if room.topic else ''})
     if request.method == 'POST':
         form = RoomForm(request.POST, instance=room)
         if form.is_valid():
-            form.save()
+            topic, _ = Topic.objects.get_or_create(name=form.cleaned_data['topic'].strip())
+            updated_room = form.save(commit=False)
+            updated_room.topic = topic
+            updated_room.save()
             return redirect('home')
     context = {'form':form}
     return render(request, 'base/room_form.html', context)
@@ -65,7 +73,7 @@ def updateRoom(request, pk):
 def deleteRoom(request, pk):
     room = get_object_or_404(Room, id=pk)
     if request.user != room.host:
-        return HttpResponse("You are not allowed here!")
+        raise PermissionDenied
     if request.method == 'POST':
         room.delete()
         return redirect('home')
@@ -105,7 +113,7 @@ def registerPage(request):
 def deleteMessage(request, pk):
     message = get_object_or_404(Message, id=pk)
     if request.user != message.user:
-        return HttpResponse("You are not allowed here!")
+        raise PermissionDenied
     if request.method == 'POST':
         room_id = message.room.id
         message.delete()
