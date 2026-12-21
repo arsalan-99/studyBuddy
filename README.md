@@ -2,6 +2,14 @@
 
 StudyBuddy is a topic based study room app where people can chat with each others, create rooms and search discussions. I built this project from while learning Django, Django REST Framework, and Tailwind CSS to practice turning backend concepts into a working web app.
 
+## Preview
+
+### Home
+![Home page](home.png)
+
+### Room
+![Room page](room.png)
+
 ## What it does
 
 - Lets users sign up, log in, and log out with flash error messages on invalid login
